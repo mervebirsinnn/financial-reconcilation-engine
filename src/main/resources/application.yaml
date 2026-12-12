@@ -1,0 +1,21 @@
+server:
+  port: 8081
+spring:
+  application:
+    name: financial-reconciliation-engine
+
+  datasource:
+    url: jdbc:postgresql://localhost:5433/reconciliation
+    username: reconciliation
+    password: reconciliation
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+  batch:
+    job:
+      enabled: true
+    jdbc:
+      initialize-schema: always
