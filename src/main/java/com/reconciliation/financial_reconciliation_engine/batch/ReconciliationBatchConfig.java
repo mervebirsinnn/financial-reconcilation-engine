@@ -34,10 +34,15 @@ public class ReconciliationBatchConfig {
                 .name("bankTransactionReader")
                 .entityManagerFactory(entityManagerFactory)
                 .queryString("""
-                        SELECT b
-                        FROM BankTransaction b
-                        ORDER BY b.id
-                        """)
+                    SELECT b
+                    FROM BankTransaction b
+                    WHERE NOT EXISTS (
+                        SELECT 1
+                        FROM ReconciliationResult r
+                        WHERE r.transactionId = b.transactionId
+                    )
+                    ORDER BY b.id
+                    """)
                 .build();
     }
 
@@ -57,7 +62,8 @@ public class ReconciliationBatchConfig {
             PlatformTransactionManager transactionManager,
             JpaCursorItemReader<BankTransaction> bankTransactionReader,
             ReconciliationProcessor processor,
-            JpaItemWriter<ReconciliationResult> reconciliationWriter) {
+            JpaItemWriter<ReconciliationResult> reconciliationWriter,
+            ReconciliationSkipListener skipListener) {
 
         return new StepBuilder("reconciliationStep", jobRepository)
                 .<BankTransaction, ReconciliationResult>chunk(100)
@@ -74,6 +80,8 @@ public class ReconciliationBatchConfig {
 
                 .skip(InvalidTransactionException.class)
                 .skipLimit(10)
+
+                .listener(skipListener)
 
                 .build();
     }

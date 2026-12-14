@@ -6,6 +6,7 @@ import com.reconciliation.financial_reconciliation_engine.repository.ExternalTra
 import org.springframework.batch.infrastructure.item.ItemProcessor;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Component
@@ -22,7 +23,7 @@ public class ReconciliationProcessor
     @Override
     public ReconciliationResult process(BankTransaction bank) {
 
-        if (bank.getTransactionId() == null || bank.getAmount() == null) {
+        if (bank.getTransactionId() == null || bank.getAmount() == null ||bank.getAmount().compareTo(BigDecimal.ZERO) < 0) {
             throw new InvalidTransactionException(
                     "Invalid bank transaction: " + bank.getId());
         }
